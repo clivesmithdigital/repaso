@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Repaso</title>
+  <meta name="description" content="Daily Spanish vocabulary practice with spaced repetition.">
+  <meta name="theme-color" content="#f7f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1a19" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Repaso">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-route="home">
+  <main id="main"><p class="center muted" style="margin-top:40vh">Cargando…</p></main>
+  <nav id="tabs">
+    <a href="#home"><span>🏠</span>Today</a>
+    <a href="#add"><span>＋</span>Add</a>
+    <a href="#words"><span>📚</span>Words</a>
+    <a href="#stats"><span>📈</span>Progress</a>
+    <a href="#settings"><span>⚙️</span>Settings</a>
+  </nav>
+  <div id="sheet"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
