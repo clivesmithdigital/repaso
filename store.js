@@ -89,7 +89,8 @@ export function rebuildNotes() {
   const m = new Map();
   for (const e of store.starter) {
     m.set('s' + e.r, { id: 's' + e.r, rank: e.r, src: 'starter', es: e.es, en: e.en, pos: e.pos,
-      alt: e.alt || [], ex: e.ex || '', exEn: e.exEn || '', cloze: e.cloze || '', note: e.note || '' });
+      alt: e.alt || [], ex: e.ex || '', exEn: e.exEn || '', cloze: e.cloze || '', note: e.note || '',
+      conj: e.conj || null, conjNote: e.conjNote || '' });
   }
   let i = 0;
   for (const [id, n] of Object.entries(store.state.notes)) {

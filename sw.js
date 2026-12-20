@@ -1,9 +1,9 @@
 // Offline support: serve the app from cache, refresh it in the background.
-const VERSION = 'repaso-v2';
+const VERSION = 'repaso-v3';
 const FILES = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'app.js', 'store.js', 'fsrs.js', 'sync.js', 'ai.js', 'speech.js', 'check.js',
-  'starter.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'conjugate.js', 'starter.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (e) => {

@@ -5,6 +5,7 @@ import { fillWord, aiCfg, testKey } from './ai.js';
 import * as V from './speech.js';
 import { checkAnswer, strip } from './check.js';
 import { formatDuration, formatWhen, CONST } from './fsrs.js';
+import { conjugate, irregularMask, PERSONS, GUSTAR_NOTE } from './conjugate.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -200,6 +201,7 @@ function study() {
       ${showEs ? `<div class="answer-es"><span>${esc(n.es)}</span> <button class="icon-btn spk" data-say="${esc(n.es)}" aria-label="Play">🔊</button></div>` : ''}
       ${n.ex ? `<div class="ex"><div>${exampleHtml(n)} <button class="icon-btn spk sm" data-say="${esc(n.ex)}" aria-label="Play sentence">🔊</button></div><div class="muted">${esc(n.exEn)}</div></div>` : ''}
       ${n.note ? `<div class="note">💡 ${esc(n.note)}</div>` : ''}
+      ${conjFor(n) ? `<button class="secondary conj-btn" data-act="conj">Show conjugation · present tense</button>` : ''}
       <button class="link small" data-act="edit">Edit card</button>`;
   }
 
@@ -316,6 +318,7 @@ function study() {
     const act = a.dataset.act;
     if (act === 'reveal') { phase = 'back'; draw(); }
     if (act === 'idk') check('', ['']);
+    if (act === 'conj') openConjugation(card.note);
     if (act === 'edit') openEditor(card.note.id, () => { card.note = S.noteOf(card.id); draw(); });
     if (act === 'more') { localStorage.setItem(extraNewKey(), String(extraNew() + 5)); next(); }
     if (act === 'undo') {
@@ -345,6 +348,7 @@ function study() {
 
   const onKey = (e) => {
     if (!card || e.metaKey || e.ctrlKey) return;
+    if ($('#sheet').classList.contains('open')) { if (e.key === 'Escape') closeSheet(); return; }
     const typing = e.target.tagName === 'INPUT';
     if (phase === 'front' && card.mode === 'recog' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); phase = 'back'; draw(); return; }
     if (phase === 'back') {
@@ -355,6 +359,49 @@ function study() {
   document.addEventListener('keydown', onKey);
   cleanup = () => { document.removeEventListener('keydown', onKey); main.onclick = null; main.onsubmit = null; if (stopListen) stopListen(); };
   next();
+}
+
+// ---------------- conjugation (sheet) ----------------
+
+function conjFor(n) {
+  if (!n || n.pos !== 'v') return null;
+  if (Array.isArray(n.conj) && n.conj.length === 6) {
+    return { forms: n.conj, irregular: irregularMask(n.es, n.conj), note: n.conjNote || '', auto: false };
+  }
+  const c = conjugate(n.es);
+  if (!c) return null;
+  return { forms: c.forms, irregular: c.irregular, note: c.gustarLike ? GUSTAR_NOTE : '', auto: true };
+}
+
+function closeSheet() { const s = $('#sheet'); s.classList.remove('open'); s.innerHTML = ''; s.onclick = null; }
+
+function openConjugation(n) {
+  const c = conjFor(n);
+  if (!c) return;
+  const sheet = $('#sheet');
+  const row = (i) => `<tr class="${c.irregular[i] ? 'irr' : ''}">
+      <th>${PERSONS[i]}</th>
+      <td><button class="form" data-say="${esc(c.forms[i])}">${esc(c.forms[i])} <span class="spk-ico">🔊</span></button></td></tr>`;
+  const anyIrr = c.irregular.some(Boolean);
+  sheet.innerHTML = `<div class="sheet-inner conj">
+    <header><div><h3>${esc(n.es)}</h3><div class="muted small">${esc(n.en)} · present tense</div></div>
+      <button type="button" class="icon-btn" data-x aria-label="Close">✕</button></header>
+    <table class="conj-table">${[0, 1, 2, 3, 5].map(row).join('')}</table>
+    <details class="vos"><summary>vosotros (Spain only)</summary>
+      <table class="conj-table">${row(4)}</table>
+      <p class="muted small">Not used in Mexico. Mexicans say ustedes for “you all”, even with friends.</p></details>
+    ${anyIrr ? '<p class="small"><span class="irr-key">Highlighted</span> forms don’t follow the regular pattern.</p>' : '<p class="small muted">A regular verb: every form follows the pattern.</p>'}
+    ${c.note ? `<div class="note">💡 ${esc(c.note)}</div>` : ''}
+    ${c.auto ? '<p class="muted small">Worked out automatically, so double-check unusual verbs.</p>' : ''}
+    <p class="muted small">Tap a form to hear it.</p>
+    <div class="actions"><button class="primary" data-x>Close</button></div>
+  </div>`;
+  sheet.classList.add('open');
+  sheet.onclick = (e) => {
+    if (e.target === sheet || e.target.closest('[data-x]')) return closeSheet();
+    const sp = e.target.closest('[data-say]');
+    if (sp) say(sp.dataset.say);
+  };
 }
 
 // ---------------- card editor (sheet) ----------------
@@ -399,7 +446,7 @@ function openEditor(id, after) {
     if (a.dataset.act === 'prio') { S.saveNote({ id, prio: Date.now() }); toast('It’ll come up as your next new word'); close(); }
     if (a.dataset.act === 'del' && confirm('Delete this card and its history?')) { S.deleteNote(id); toast('Deleted'); close(); }
   };
-  sheet.querySelector('form').onsubmit = (e) => { e.preventDefault(); S.saveNote({ id, ...readForm(e.target) }); toast('Saved'); close(); };
+  sheet.querySelector('form').onsubmit = (e) => { e.preventDefault(); const data = readForm(e.target); if (data.es !== n.es) data.conj = null; S.saveNote({ id, ...data }); toast('Saved'); close(); };
 }
 
 // ---------------- add ----------------
@@ -462,7 +509,9 @@ function add(prefill) {
       const data = readForm(ev.target);
       const dup = findExisting(data.es);
       if (dup && !confirm(`“${dup.es}” is already in your deck. Add anyway?`)) return;
-      S.saveNote({ ...data, src: 'user', prio: Date.now() });
+      // Keep the AI's conjugation table if the word itself wasn't changed.
+      const conj = data.pos === 'v' && n.conj && data.es === n.es ? { conj: n.conj, conjNote: n.conjNote || '' } : {};
+      S.saveNote({ ...data, ...conj, src: 'user', prio: Date.now() });
       toast('Added — it’ll show up in your next session');
       doSync(false);
       add();

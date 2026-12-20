@@ -215,3 +215,17 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); }
 
 .spinner { width: 28px; height: 28px; margin: 10px auto; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* conjugation */
+.conj-btn { align-self: center; margin-top: 6px; font-size: 15px; padding: 10px 14px; }
+.conj header { margin-bottom: 10px; }
+.conj-table { width: 100%; border-collapse: collapse; }
+.conj-table th { text-align: left; font-weight: 500; color: var(--muted); font-size: 15px; padding: 8px 8px 8px 0; width: 45%; }
+.conj-table td { padding: 3px 0; }
+.conj-table tr + tr { border-top: 1px solid var(--line); }
+.conj-table .form { background: none; padding: 6px 0; font-size: 21px; font-weight: 650; color: var(--ink); justify-content: flex-start; width: 100%; }
+.conj-table .spk-ico { font-size: 13px; opacity: .45; }
+.conj-table tr.irr .form, .irr-key { color: var(--accent); }
+.irr-key { font-weight: 650; }
+.vos { margin-top: 10px; }
+.vos summary { color: var(--muted); font-size: 14px; cursor: pointer; padding: 6px 0; }

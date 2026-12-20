@@ -18,6 +18,8 @@ Given a word or phrase (in Spanish or English), and sometimes the sentence where
 - "exEn": the English translation of "ex".
 - "cloze": the exact substring of "ex" that is the target word as it appears there (so it can be blanked out).
 - "note": 0–2 short sentences of genuinely useful info: Mexican vs Spain usage, gender surprises, irregular forms, common collocations. Empty string if nothing useful.
+- "conj": ONLY when pos is "v": the present-tense forms as an array of 6 strings [yo, tú, él/ella/usted, nosotros, vosotros, ellos/ellas/ustedes], with correct accents. If the verb is reflexive, or the card means the reflexive sense (e.g. "to wake up"), include the pronouns: ["me despierto", "te despiertas", ...]. Omit for other parts of speech.
+- "conjNote": ONLY for verbs whose table alone is misleading (gustar-type verbs, weather verbs): one short sentence. Otherwise an empty string.
 Use Mexican vocabulary where it differs (carro, computadora, jugo, celular, platicar, ahorita...). Output only the JSON object.`;
 
 export async function fillWord(input, context = '') {
@@ -31,7 +33,7 @@ export async function fillWord(input, context = '') {
       'anthropic-version': '2023-06-01',
       'anthropic-dangerous-direct-browser-access': 'true',
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: SYSTEM, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 900, system: SYSTEM, messages: [{ role: 'user', content: user }] }),
   });
   if (!r.ok) {
     let msg = `Claude API error ${r.status}`;
@@ -47,6 +49,8 @@ export async function fillWord(input, context = '') {
   return {
     es: card.es || input, en: card.en || '', pos: card.pos || '', alt: Array.isArray(card.alt) ? card.alt : [],
     ex: card.ex || '', exEn: card.exEn || '', cloze: card.cloze || '', note: card.note || '',
+    conj: card.pos === 'v' && Array.isArray(card.conj) && card.conj.length === 6 && card.conj.every((f) => typeof f === 'string' && f) ? card.conj : null,
+    conjNote: card.conjNote || '',
   };
 }
 
