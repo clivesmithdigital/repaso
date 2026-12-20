@@ -4,7 +4,7 @@ import { sync, syncCfg, syncState } from './sync.js';
 import { fillWord, aiCfg, testKey } from './ai.js';
 import * as V from './speech.js';
 import { checkAnswer, strip } from './check.js';
-import { formatDelay, CONST } from './fsrs.js';
+import { formatDuration, formatWhen, CONST } from './fsrs.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -54,7 +54,7 @@ function syncBadge() {
   if (!syncCfg.token) return `<a class="sync off" href="#settings">Sync off</a>`;
   if (syncState.busy) return `<span class="sync busy">Syncing…</span>`;
   if (syncState.error) return `<button class="sync err" data-act="sync" title="${esc(syncState.error)}">Sync issue ↻</button>`;
-  const ago = syncCfg.lastSync ? formatDelay(Math.max(60000, Date.now() - syncCfg.lastSync)) + ' ago' : 'never';
+  const ago = syncCfg.lastSync ? formatDuration(Math.max(60000, Date.now() - syncCfg.lastSync)) + ' ago' : 'never';
   return `<button class="sync ok" data-act="sync">Synced ${ago}</button>`;
 }
 
@@ -189,10 +189,10 @@ function study() {
   function gradeButtons(suggest) {
     const pv = S.previewCard(card.id);
     const now = Date.now();
-    const lbl = ['Again', 'Hard', 'Good', 'Easy'];
+    const lbl = ['Forgot', 'Barely', 'Got it', 'Easy'];
     return `<div class="grades">${pv.map((o, i) => `
       <button class="g g${i + 1} ${suggest === i + 1 ? 'sug' : ''}" data-g="${i + 1}">
-        <span>${lbl[i]}</span><small>${formatDelay(o.due - now)}</small></button>`).join('')}</div>`;
+        <span>${lbl[i]}</span><small>${formatWhen(o.due - now)}</small></button>`).join('')}</div>`;
   }
 
   function backInfo(n, showEs) {
@@ -249,7 +249,7 @@ function study() {
           <div class="answer-es"><span>${esc(target)}</span> <button class="icon-btn spk" data-say="${esc(target)}" aria-label="Play">🔊</button></div>
           ${card.mode === 'cloze' ? `<div class="muted center small">${esc(n.es)} — ${esc(n.en)}</div>` : ''}
           ${backInfo(n, false)}
-          <p class="muted small center">Suggested grade is highlighted — tap any to choose.</p>
+          <p class="muted small center">The suggested button is highlighted — tap any one.</p>
           ${gradeButtons(r.grade)}`;
       }
     }
@@ -488,7 +488,7 @@ function status(n) {
   if (cs.some((c) => c.phase !== 'review')) return ['learning', 'learning'];
   const minS = Math.min(...cs.map((c) => c.S));
   const due = Math.min(...cs.map((c) => c.due));
-  const lbl = due < Date.now() ? 'due' : 'next ' + formatDelay(due - Date.now());
+  const lbl = due < Date.now() ? 'due now' : formatWhen(due - Date.now());
   return [minS >= 21 && p ? 'known' : 'young', lbl];
 }
 
@@ -700,7 +700,7 @@ function help() {
     <section class="card prose">
       <h3>How Repaso works</h3>
       <p><b>Scheduling (FSRS).</b> Each card has a model of how well you know it. Repaso schedules the next review for when your chance of remembering drops to your target (90%). Words you find easy get spaced out quickly; hard ones come back sooner.</p>
-      <p><b>Be honest with the grades.</b> <i>Again</i> = forgot. <i>Hard</i> = got it with real effort. <i>Good</i> = got it. <i>Easy</i> = instant. Don’t press Hard for a word you got right just because it felt slow — that’s still Good.</p>
+      <p><b>Be honest with the buttons.</b> <i>Forgot</i> = you didn’t remember it. <i>Barely</i> = you got it, but only after a real struggle. <i>Got it</i> = you remembered it. <i>Easy</i> = it came instantly. Under each button is when you’ll see the word again if you choose it. If you got it right but it felt a bit slow, that’s still <i>Got it</i>.</p>
       <p><b>Both directions.</b> You first learn to recognise a word (Spanish → English). From the next day you also practise producing it (English → Spanish), which builds much stronger memory. Once you know a word well, it sometimes appears as a fill-the-gap sentence.</p>
       <p><b>Little and often.</b> A few minutes every day beats a long session once a week. If you miss days, just do your reviews — new words are held back automatically when the review pile is big.</p>
       <p><b>Keyboard (computer):</b> Space/Enter to reveal or accept the suggested grade, 1–4 to grade.</p>

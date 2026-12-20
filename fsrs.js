@@ -138,15 +138,25 @@ export function review(card, g, now, opts) {
   return preview(card, now, opts)[g - 1];
 }
 
-export function formatDelay(ms) {
+// A plain-English length of time: "10 min", "3 hours", "1 day", "2 weeks", "4 months", "1.5 years".
+export function formatDuration(ms) {
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const m = ms / MIN;
-  if (m < 60) return Math.max(1, Math.round(m)) + 'm';
+  if (m < 60) return Math.max(1, Math.round(m)) + ' min';
   const h = m / 60;
-  if (h < 24) return Math.round(h) + 'h';
-  const d = ms / DAY;
-  if (d < 30) return Math.round(d) + 'd';
-  if (d < 365) return (d / 30).toFixed(d < 300 ? 1 : 0).replace(/\.0$/, '') + 'mo';
-  return (d / 365).toFixed(1).replace(/\.0$/, '') + 'y';
+  if (h < 23.5) return plural(Math.round(h), 'hour');
+  const d = Math.round(ms / DAY);
+  if (d < 14) return plural(d, 'day');
+  if (d < 56) return plural(Math.round(d / 7), 'week');
+  if (d < 365) return plural(Math.round(d / 30.4), 'month');
+  const y = Math.round((d / 365) * 2) / 2;
+  return y === 1 ? '1 year' : `${y} years`;
+}
+
+// When a card comes back: "in 10 min", "tomorrow", "in 3 days".
+export function formatWhen(ms) {
+  if (ms >= 20 * 3600 * 1000 && Math.round(ms / DAY) === 1) return 'tomorrow';
+  return 'in ' + formatDuration(ms);
 }
 
 export const CONST = { MIN, DAY };

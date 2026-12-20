@@ -1,5 +1,5 @@
 // Offline support: serve the app from cache, refresh it in the background.
-const VERSION = 'repaso-v1';
+const VERSION = 'repaso-v2';
 const FILES = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'app.js', 'store.js', 'fsrs.js', 'sync.js', 'ai.js', 'speech.js', 'check.js',
